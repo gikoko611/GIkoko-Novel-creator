@@ -1,0 +1,55 @@
+name: Build Burmese Novel PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'novels/the-last-cosmos-of-the-gods/**'
+      - '.github/workflows/build-novel-pdf.yml'
+      - 'scripts/build_novel_pdf.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF tools and Myanmar font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex texlive-latex-recommended texlive-fonts-recommended fonts-noto-core
+          fc-match "Noto Sans Myanmar"
+      - name: Validate and assemble all 500 chapters
+        run: python3 scripts/build_novel_pdf.py
+      - name: Render PDF
+        run: |
+          cat > myanmar-header.tex <<'EOF'
+          \usepackage{fontspec}
+          \setmainfont{Noto Sans Myanmar}
+          \XeTeXlinebreaklocale "my"
+          \XeTeXlinebreakskip = 0pt plus 1pt
+          \usepackage{setspace}
+          \setstretch{1.18}
+          \usepackage[a5paper,top=18mm,bottom=18mm,left=17mm,right=17mm]{geometry}
+          \usepackage{fancyhdr}
+          \pagestyle{plain}
+          EOF
+          pandoc THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.md \
+            --from markdown+raw_tex --pdf-engine=xelatex \
+            --include-in-header=myanmar-header.tex --toc --toc-depth=1 \
+            -V documentclass=book -V papersize=a5 \
+            -V title="နတ်ဘုရားတို့၏ နောက်ဆုံးစကြဝဠာ" \
+            -V author="G.I KO KO" \
+            -o THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.pdf
+          test -s THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.pdf
+          pdfinfo THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.pdf | head -20
+      - name: Upload complete book
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-COSMOS-OF-THE-GODS-500-CHAPTERS-PDF
+          path: |
+            THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.pdf
+            THE_LAST_COSMOS_OF_THE_GODS_500_CHAPTERS.md
+          if-no-files-found: error
+          retention-days: 90
