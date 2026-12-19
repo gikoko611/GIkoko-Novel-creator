@@ -5,7 +5,8 @@ import re, sys
 root = Path("novels/the-last-cosmos-of-the-gods")
 sources = [root / "MANUSCRIPT.md"] + sorted(root.glob("CHAPTERS_*.md"))
 digit_map = str.maketrans("၀၁၂၃၄၅၆၇၈၉", "0123456789")
-pattern = re.compile(r"^#{1,5}\s*အခန်း\s*\(?\s*([0-9၀-၉]+)\s*\)?\s*[—–-].*$", re.M)
+# Match individual chapter headings only; range headings such as "အခန်း ၃၆၁–၃၆၅" are excluded.
+pattern = re.compile(r"^#{1,5}\s*အခန်း\s*\(?\s*([0-9၀-၉]+)\s*\)?\s+[—–-]\s+.+$", re.M)
 chapters = {}
 duplicates = []
 for path in sources:
@@ -44,5 +45,5 @@ for n in range(1, 501):
     parts.append("\n\n---\n")
 output.write_text("\n\n".join(parts), encoding="utf-8")
 print(f"PASS: {len(chapters)} chapters, 1–500 continuous, no duplicates.")
-print("Continuity gate: chapter sequence is complete and each chapter occurs exactly once.")
+print("Structural check only: chapter sequence is complete and each chapter occurs exactly once.")
 print(f"Created {output} ({output.stat().st_size} bytes).")
