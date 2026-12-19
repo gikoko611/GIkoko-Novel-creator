@@ -21,7 +21,9 @@ jobs:
           sudo apt-get install -y pandoc texlive-xetex texlive-latex-recommended texlive-fonts-recommended fonts-noto-core
           fc-match "Noto Sans Myanmar"
       - name: Validate and assemble all 500 chapters
-        run: python3 scripts/build_novel_pdf.py
+        run: |
+          python3 -m py_compile scripts/build_novel_pdf.py
+          python3 scripts/build_novel_pdf.py
       - name: Render PDF
         run: |
           cat > myanmar-header.tex <<'EOF'
