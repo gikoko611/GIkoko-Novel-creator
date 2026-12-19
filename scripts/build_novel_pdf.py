@@ -5,7 +5,7 @@ import re, sys
 root = Path("novels/the-last-cosmos-of-the-gods")
 sources = [root / "MANUSCRIPT.md"] + sorted(root.glob("CHAPTERS_*.md"))
 digit_map = str.maketrans("၀၁၂၃၄၅၆၇၈၉", "0123456789")
-pattern = re.compile(r"^#{1,5}\s*အခန်း\s*([0-9၀-၉]+)\s*[—–-].*$", re.M)
+pattern = re.compile(r"^#{1,5}\s*အခန်း\s*\(?\s*([0-9၀-၉]+)\s*\)?\s*[—–-].*$", re.M)
 chapters = {}
 duplicates = []
 for path in sources:
