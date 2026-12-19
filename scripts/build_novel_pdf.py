@@ -43,5 +43,5 @@ for n in range(1, 501):
     parts.append(chapters[n])
     parts.append("\n\n---\n")
 output.write_text("\n\n".join(parts), encoding="utf-8")
-print(f"PASS: {len(chapters)} chapters, 1–500 continuous, no duplicates.")
+print(f"PASS: {len(chapters)} chapters, 1–500 continuous, no duplicates.")\nprint("Continuity gate: chapter sequence is complete and each chapter occurs exactly once.")
 print(f"Created {output} ({output.stat().st_size} bytes).")
